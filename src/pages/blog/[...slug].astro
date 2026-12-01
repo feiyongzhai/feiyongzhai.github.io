@@ -1,0 +1,134 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Toc from '../../components/Toc.astro';
+import CopyCode from '../../components/CopyCode.astro';
+import { formatDate, getPosts, isoDate, postHref, readingTime, tagHref } from '../../lib/posts';
+import { SITE } from '../../consts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id.replace(/\/index$/, '') },
+    props: { post },
+  }));
+}
+
+type Props = { post: CollectionEntry<'blog'> };
+const { post } = Astro.props;
+
+const { Content, headings } = await render(post);
+const posts = await getPosts();
+const position = posts.findIndex((item) => item.id === post.id);
+const newer = position > 0 ? posts[position - 1] : undefined;
+const older = position >= 0 && position < posts.length - 1 ? posts[position + 1] : undefined;
+
+const minutes = readingTime(post.body ?? '');
+const cover = post.data.cover;
+const ogImage = cover ? cover.src : undefined;
+const editUrl = `${SITE.repo}/edit/main/src/content/blog/${post.filePath?.split('/blog/')[1] ?? `${post.id}.md`}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updated ?? post.data.date).toISOString(),
+  author: { '@type': 'Person', name: SITE.author },
+  url: new URL(postHref(post), SITE.url).href,
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description || post.data.title}
+  image={ogImage}
+  type="article"
+>
+  <article>
+    <header class="post-header">
+      <div class="container">
+        <div class="post-header__inner">
+        <span class="kicker">Article</span>
+        <h1 class="post-header__title">{post.data.title}</h1>
+        {post.data.description && <p class="post-header__desc">{post.data.description}</p>}
+
+        <div class="post-meta">
+          <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+          <span class="post-meta__dot" aria-hidden="true"></span>
+          <span>{minutes} 分钟阅读</span>
+          {
+            post.data.tags?.length > 0 && (
+              <>
+                <span class="post-meta__dot" aria-hidden="true"></span>
+                <span style="display:flex;gap:8px;flex-wrap:wrap">
+                  {post.data.tags.map((tag) => (
+                    <a class="chip" href={tagHref(tag)}>
+                      {tag}
+                    </a>
+                  ))}
+                </span>
+              </>
+            )
+          }
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container post-layout">
+      <div>
+        {
+          cover && (
+            <figure class="post-cover">
+              <Image
+                src={cover}
+                alt={post.data.coverAlt || post.data.title}
+                widths={[480, 760, 1200]}
+                sizes="(min-width: 800px) 760px, 100vw"
+              />
+            </figure>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <footer class="post-footer">
+          <a class="post-footer__edit" href={editUrl} target="_blank" rel="noopener noreferrer">
+            在 GitHub 上编辑这篇 ↗
+          </a>
+          <a class="post-footer__edit" href="/rss.xml">RSS 订阅</a>
+        </footer>
+
+        {
+          (newer || older) && (
+            <nav class="pager" aria-label="文章导航">
+              {older && (
+                <a href={postHref(older)}>
+                  <span>← 更早</span>
+                  <strong>{older.data.title}</strong>
+                </a>
+              )}
+              {newer && (
+                <a class="pager__next" href={postHref(newer)}>
+                  <span>更新 →</span>
+                  <strong>{newer.data.title}</strong>
+                </a>
+              )}
+            </nav>
+          )
+        }
+      </div>
+
+      <Toc headings={headings} />
+    </div>
+  </article>
+
+  <CopyCode />
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</BaseLayout>

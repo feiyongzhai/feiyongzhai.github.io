@@ -1,0 +1,61 @@
+---
+import { labHref, type Experiment } from '../lib/lab';
+
+interface Props {
+  experiment: Experiment;
+}
+
+const { experiment } = Astro.props;
+const allTags = [...experiment.tech, ...experiment.tags];
+const tagList = allTags.slice(0, 4);
+const extraTags = allTags.length - tagList.length;
+---
+
+<article class="lab-card" data-tags={allTags.join(',')}>
+  {
+    experiment.cover ? (
+      <a class="lab-card__cover" href={experiment.url} target="_blank" rel="noopener noreferrer">
+        <img
+          src={labHref(experiment, experiment.cover)}
+          alt={`${experiment.title} 的界面截图`}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    ) : (
+      <a class="lab-card__cover lab-card__cover--empty" href={experiment.url} target="_blank" rel="noopener noreferrer">
+        <span>NO PREVIEW</span>
+      </a>
+    )
+  }
+
+  <div class="lab-card__body">
+    <h3 class="lab-card__title">
+      <a href={experiment.url} target="_blank" rel="noopener noreferrer">{experiment.title}</a>
+    </h3>
+    <p class="lab-card__desc">{experiment.description}</p>
+
+    {
+      tagList.length > 0 && (
+        <div class="lab-card__tags">
+          {tagList.map((tag) => (
+            <span class="chip">{tag}</span>
+          ))}
+          {extraTags > 0 && <span class="chip">+{extraTags}</span>}
+        </div>
+      )
+    }
+
+    <div class="lab-card__actions">
+      <a class="lab-card__open" href={experiment.url} target="_blank" rel="noopener noreferrer">打开实验</a>
+      <button
+        class="lab-card__preview"
+        type="button"
+        data-preview={experiment.url}
+        data-title={experiment.title}
+      >
+        内嵌预览
+      </button>
+    </div>
+  </div>
+</article>

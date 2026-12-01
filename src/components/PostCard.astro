@@ -1,0 +1,19 @@
+---
+import { excerpt, formatDate, isoDate, postHref, readingTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+---
+
+<a class="post-card" href={postHref(post)}>
+  <span class="post-card__title">{post.data.title}</span>
+  <span class="post-card__desc">{excerpt(post, 64)}</span>
+  <span class="post-card__meta">
+    <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+    <span>·</span>
+    <span>{readingTime(post.body ?? '')} 分钟</span>
+  </span>
+</a>

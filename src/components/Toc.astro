@@ -1,0 +1,74 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+// 脚注区的自动标题不进目录（不同标记语言/语言下的 slug 可能不同）
+const FOOTNOTE_SLUGS = new Set(['footnotes', 'footnote-label', '脚注', '注释']);
+const items = headings.filter(
+  (heading) => (heading.depth === 2 || heading.depth === 3) && !FOOTNOTE_SLUGS.has(heading.slug),
+);
+---
+
+{
+  items.length > 1 && (
+    <aside class="toc" aria-label="文章目录">
+      <div class="toc__label">目录 / Contents</div>
+      <ul class="toc__list" id="toc">
+        {items.map((heading) => (
+          <li class={heading.depth === 3 ? 'is-sub' : undefined}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#toc a'));
+
+  if (links.length) {
+    const targets = links
+      .map((link) => {
+        const id = decodeURIComponent(link.hash.slice(1));
+        const heading = document.getElementById(id);
+        return heading ? { heading, link } : null;
+      })
+      .filter((item): item is { heading: HTMLElement; link: HTMLAnchorElement } => item !== null);
+
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const offset = 120;
+      let current: HTMLAnchorElement | null = null;
+
+      for (const { heading, link } of targets) {
+        if (heading.getBoundingClientRect().top <= offset) current = link;
+        else break;
+      }
+
+      for (const { link } of targets) {
+        link.classList.toggle('is-active', link === current);
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    document.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  }
+</script>

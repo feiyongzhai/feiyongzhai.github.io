@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  collectTags,
+  excerpt,
+  formatDate,
+  groupByYear,
+  getPosts,
+  isoDate,
+  postHref,
+  readingTime,
+  tagHref,
+} from '../../lib/posts';
+
+const posts = await getPosts();
+const groups = groupByYear(posts);
+const tags = collectTags(posts);
+---
+
+<BaseLayout title="文章" description="全部文章：读书、写作、前端与一些零散的想法。">
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">Articles</span>
+      <h1 class="page-head__title">文章</h1>
+      <p class="page-head__desc">
+        共 {posts.length} 篇。用 Markdown 写作，写完就发布——没有排版后台，也不需要关心 HTML。
+      </p>
+
+      {
+        tags.length > 0 && (
+          <div class="tag-cloud" style="margin-top:26px">
+            {tags.map(({ tag, count }) => (
+              <a class="chip" href={tagHref(tag)}>
+                {tag}
+                <span style="opacity:.55">{count}</span>
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {
+        groups.length === 0 && <p class="empty">还没有文章。在 src/content/blog/ 里新建一个 .md 就行。</p>
+      }
+
+      {
+        groups.map(({ year, posts: list }) => (
+          <>
+            <div class="year-label">{year}</div>
+            <ul class="post-list">
+              {list.map((post) => (
+                <li class="post-row">
+                  <a class="post-row__link" href={postHref(post)}>
+                    <time class="post-row__date" datetime={isoDate(post.data.date)}>
+                      {isoDate(post.data.date).replaceAll('-', '.')}
+                    </time>
+                    <span>
+                      <span class="post-row__title">{post.data.title}</span>
+                      <span class="post-row__desc">{excerpt(post, 80)}</span>
+                    </span>
+                    <span class="post-row__meta">{readingTime(post.body ?? '')} MIN</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+import { getExperiments } from '../lib/lab';
+import { SITE } from '../consts';
+
+const posts = await getPosts();
+const experiments = getExperiments();
+const firstYear = posts.length ? Math.min(...posts.map((post) => post.data.date.getUTCFullYear())) : new Date().getFullYear();
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE.author} 和这个站点：文章与前端实验室。`}>
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">About</span>
+      <h1 class="page-head__title">关于</h1>
+      <p class="page-head__desc">一个用来写东西、也用来做实验的地方。</p>
+    </div>
+  </section>
+
+  <div class="container about-grid">
+    <div class="prose">
+      <p>
+        我是{SITE.author}，网名 <strong>feiyongzhai</strong>。这里是我个人的一个小站，只有两块内容，
+        没有更多：<strong>文章</strong>和<strong>实验室</strong>。
+      </p>
+
+      <h2>文章</h2>
+      <p>
+        全部用 Markdown 写。写完放进 <code>src/content/blog/</code>，提交、推送，GitHub Actions 会自动构建发布，
+        几分钟后就能在线上看到。不需要打开任何后台，也不用碰 HTML。
+      </p>
+      <p>
+        图片可以直接放在文章同一个文件夹里，Markdown 里用相对路径引用，构建时会被自动压缩、切成合适的尺寸。
+      </p>
+
+      <h2>实验室</h2>
+      <p>
+        前端是我一直在折腾的东西，但很多想法不值得做成一个完整项目，于是都丢进实验室：
+        一个文件夹一个实验，可以是单个 <code>index.html</code>，也可以带上自己的 CSS、JS、图片和音效。
+        它们不经过任何构建，原样发布，想怎么写就怎么写。
+      </p>
+
+      <h2>技术栈</h2>
+      <p>
+        整站用 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建，
+        输出纯静态文件，托管在 GitHub Pages 上。没有数据库，没有服务端，默认零 JavaScript——
+        只有主题切换、目录高亮、代码复制这几个小交互是手写的原生脚本。
+      </p>
+
+      <h2>联系</h2>
+      <p>
+        想聊点什么，可以在 <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a> 上找到我，
+        或者直接给仓库提 issue。
+      </p>
+    </div>
+
+    <aside>
+      <div class="aside-card">
+        <h3>站点一览</h3>
+        <ul>
+          <li><span>文章</span><span>{posts.length} 篇</span></li>
+          <li><span>实验</span><span>{experiments.length} 个</span></li>
+          <li><span>开始于</span><span>{firstYear}</span></li>
+          <li><span>构建</span><span>Astro</span></li>
+          <li><span>托管</span><span>GitHub Pages</span></li>
+        </ul>
+      </div>
+
+      <div class="aside-card" style="margin-top:18px">
+        <h3>目录约定</h3>
+        <ul style="display:grid;gap:10px">
+          <li><span>文章与配图</span><span>src/content/blog/</span></li>
+          <li><span>前端实验</span><span>public/lab/</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 360" width="840" height="360" role="img" aria-label="站点结构示意图">
+  <rect width="840" height="360" rx="18" fill="#0f1114"/>
+  <rect x="0.5" y="0.5" width="839" height="359" rx="18" fill="none" stroke="#24282f"/>
+
+  <text x="34" y="46" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="11" letter-spacing="2">SOURCE</text>
+  <text x="404" y="46" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="11" letter-spacing="2">BUILD</text>
+  <text x="648" y="46" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="11" letter-spacing="2">OUTPUT</text>
+
+  <!-- 博客内容 -->
+  <rect x="24" y="66" width="236" height="104" rx="12" fill="#14171b" stroke="#2c3138"/>
+  <rect x="40" y="84" width="26" height="20" rx="4" fill="#ff6b3d" opacity="0.9"/>
+  <text x="78" y="99" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="13">src/content/blog/</text>
+  <text x="40" y="128" fill="#b6b0a7" font-family="-apple-system, PingFang SC, sans-serif" font-size="12">文章 .md + 每篇的图片文件夹</text>
+  <text x="40" y="150" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="11">frontmatter: 标题 / 日期 / 标签</text>
+
+  <!-- 前端实验室 -->
+  <rect x="24" y="188" width="236" height="104" rx="12" fill="#14171b" stroke="#2c3138"/>
+  <rect x="40" y="206" width="26" height="20" rx="4" fill="#38d6a8" opacity="0.9"/>
+  <text x="78" y="221" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="13">public/lab/</text>
+  <text x="40" y="250" fill="#b6b0a7" font-family="-apple-system, PingFang SC, sans-serif" font-size="12">一个文件夹一个实验</text>
+  <text x="40" y="272" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="11">index.html + meta.json（可选）</text>
+
+  <!-- 箭头 -->
+  <path d="M268 118 H320" stroke="#3a4048" stroke-width="1.5"/>
+  <path d="M268 240 H320" stroke="#3a4048" stroke-width="1.5"/>
+  <path d="M314 113 L322 118 L314 123" fill="none" stroke="#3a4048" stroke-width="1.5"/>
+  <path d="M314 235 L322 240 L314 245" fill="none" stroke="#3a4048" stroke-width="1.5"/>
+
+  <!-- Astro -->
+  <rect x="330" y="112" width="164" height="140" rx="14" fill="#1a1208" stroke="#ff6b3d" stroke-opacity="0.45"/>
+  <text x="412" y="160" fill="#ff6b3d" font-family="-apple-system, PingFang SC, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Astro</text>
+  <text x="412" y="184" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="11" text-anchor="middle">npm run build</text>
+  <text x="412" y="212" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="10" text-anchor="middle">Markdown → HTML</text>
+  <text x="412" y="230" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="10" text-anchor="middle">静态资源原样拷贝</text>
+
+  <!-- 箭头 -->
+  <path d="M502 182 H554" stroke="#3a4048" stroke-width="1.5"/>
+  <path d="M548 177 L556 182 L548 187" fill="none" stroke="#3a4048" stroke-width="1.5"/>
+
+  <!-- 产物 -->
+  <rect x="566" y="66" width="250" height="226" rx="14" fill="#14171b" stroke="#2c3138"/>
+  <text x="586" y="96" fill="#807a72" font-family="ui-monospace, Menlo, monospace" font-size="11">dist/</text>
+  <text x="586" y="128" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="12">/blog/hello-world/</text>
+  <text x="586" y="156" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="12">/lab/tank-battle/</text>
+  <text x="586" y="184" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="12">/tags/前端/</text>
+  <text x="586" y="212" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="12">/rss.xml</text>
+  <text x="586" y="240" fill="#ece9e4" font-family="ui-monospace, Menlo, monospace" font-size="12">/sitemap-index.xml</text>
+  <text x="586" y="272" fill="#38d6a8" font-family="ui-monospace, Menlo, monospace" font-size="11">→ GitHub Pages</text>
+</svg>

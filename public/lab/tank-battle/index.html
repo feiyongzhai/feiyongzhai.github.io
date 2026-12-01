@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b10">
+  <meta name="description" content="钢铁前线：离线可玩的 Canvas 坦克大战，五关战役、三种敌军、随机补给与三档难度。">
+  <title>钢铁前线 · STEEL FRONT — 坦克大战</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1117'/%3E%3Cpath d='M12 28h34v16H12z' fill='none' stroke='%23f0b35b' stroke-width='3'/%3E%3Cpath d='M18 22h22v6H18z' fill='%23f0b35b'/%3E%3Cpath d='M44 32h10v6H44z' fill='%23f0b35b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <main class="console" id="console">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="presentation">
+            <path d="M7 16h29v18H7z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 11h20v5H12z" fill="currentColor" opacity=".9"/>
+            <path d="M20 20h17v6H20z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M36 21h9v4h-9z" fill="currentColor"/>
+            <path d="M3 20h5v10H3zM38 20h5v10h-5z" fill="currentColor" opacity=".4"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>钢铁前线</h1>
+          <p>STEEL FRONT <span>//</span> TANK BATTLE</p>
+        </div>
+      </div>
+
+      <div class="stats" aria-label="战况">
+        <div class="stat">
+          <span>得分</span>
+          <strong id="hudScore">000000</strong>
+        </div>
+        <div class="stat">
+          <span>关卡</span>
+          <strong id="hudStage">01<i>/05</i></strong>
+        </div>
+        <div class="stat stat-enemies">
+          <span>剩余敌军</span>
+          <strong id="hudEnemies">00</strong>
+        </div>
+        <div class="stat stat-best">
+          <span>最高纪录</span>
+          <strong id="hudBest">000000</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="screen-frame">
+      <canvas id="game" width="1792" height="1216" aria-label="坦克大战游戏画面"></canvas>
+      <div class="screen-glare" aria-hidden="true"></div>
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="frame-corner tl" aria-hidden="true"></div>
+      <div class="frame-corner tr" aria-hidden="true"></div>
+      <div class="frame-corner bl" aria-hidden="true"></div>
+      <div class="frame-corner br" aria-hidden="true"></div>
+
+      <div class="overlay" id="overlay" hidden>
+        <section class="panel panel-start" data-panel="start">
+          <p class="panel-kicker">LOCAL ARCADE / 1985 PROTOCOL</p>
+          <div class="title-lockup">
+            <h2 class="game-title">钢铁前线</h2>
+            <p class="game-title-en">STEEL FRONT</p>
+          </div>
+          <p class="lede">基地是最后一道防线。驾驶主战坦克，击退五波装甲集群。</p>
+
+          <div class="feature-row" aria-hidden="true">
+            <span>05 战区</span>
+            <span>03 敌型</span>
+            <span>随机补给</span>
+            <span>纯离线</span>
+          </div>
+
+          <div class="difficulty-block">
+            <div class="difficulty-label">
+              <span>作战难度</span>
+              <em id="diffDesc">标准装甲配额 · 标准敌军火力</em>
+            </div>
+            <div class="difficulty-picker" id="difficultyPicker" role="group" aria-label="选择难度">
+              <button type="button" data-diff="rookie"><strong>新兵</strong><span>5 装甲</span></button>
+              <button type="button" data-diff="veteran" class="is-active"><strong>老兵</strong><span>3 装甲</span></button>
+              <button type="button" data-diff="elite"><strong>精英</strong><span>2 装甲</span></button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-start" id="btnStart">
+            <span>开始战斗</span>
+            <kbd>ENTER</kbd>
+          </button>
+
+          <div class="start-meta">
+            <div class="controls-grid">
+              <div><kbd>W A S D</kbd><span>移动</span></div>
+              <div><kbd>鼠标瞄准</kbd><span>空格 / 左键开火</span></div>
+              <div><kbd>P</kbd><span>暂停</span></div>
+              <div><kbd>M</kbd><span>静音</span></div>
+            </div>
+            <p class="best-line">最高纪录 <strong id="startBest">000000</strong></p>
+          </div>
+        </section>
+
+        <section class="panel panel-pause" data-panel="pause" hidden>
+          <p class="panel-kicker">TACTICAL HOLD</p>
+          <h2 class="panel-title">战术暂停</h2>
+          <p class="panel-sub" id="pauseMeta">第 01 关 · 废墟</p>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="btnResume"><span>继续战斗</span><kbd>P</kbd></button>
+            <button type="button" class="btn" id="btnPauseRestart">重新开始</button>
+            <button type="button" class="btn btn-ghost" id="btnPauseMenu">返回标题</button>
+          </div>
+          <p class="panel-hint">按 P 或 ESC 返回战场</p>
+        </section>
+
+        <section class="panel panel-clear" data-panel="clear" hidden>
+          <p class="panel-kicker">SECTOR SECURED</p>
+          <h2 class="panel-title">区域肃清</h2>
+          <p class="panel-sub" id="clearSub">第 01 关 · 废墟</p>
+          <div class="clear-score">
+            <span>战区奖励</span>
+            <strong>+<i id="clearBonus">0</i></strong>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="btnNext"><span>进入下一关</span><kbd id="nextCount">4</kbd></button>
+          </div>
+        </section>
+
+        <section class="panel panel-result" data-panel="gameover" hidden>
+          <p class="panel-kicker danger">MISSION FAILED</p>
+          <h2 class="panel-title" id="overTitle">基地陷落</h2>
+          <p class="panel-sub" id="overSub">防线已被突破。</p>
+          <div class="result-grid">
+            <div><span>最终得分</span><strong id="overScore">000000</strong></div>
+            <div><span>击毁敌军</span><strong id="overKills">0</strong></div>
+            <div><span>到达关卡</span><strong id="overStage">01</strong></div>
+            <div><span>命中率</span><strong id="overAcc">0%</strong></div>
+          </div>
+          <p class="new-record" id="overRecord" hidden>NEW RECORD / 新纪录</p>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="btnAgain"><span>再次出击</span><kbd>R</kbd></button>
+            <button type="button" class="btn btn-ghost" id="btnMenu">返回标题</button>
+          </div>
+        </section>
+
+        <section class="panel panel-result panel-victory" data-panel="victory" hidden>
+          <p class="panel-kicker victory">ALL SECTORS SECURED</p>
+          <h2 class="panel-title">全线告捷</h2>
+          <p class="panel-sub">五道防线全部肃清。钢铁前线守住了。</p>
+          <div class="result-grid">
+            <div><span>总得分</span><strong id="winScore">000000</strong></div>
+            <div><span>击毁敌军</span><strong id="winKills">0</strong></div>
+            <div><span>命中率</span><strong id="winAcc">0%</strong></div>
+            <div><span>难度</span><strong id="winDiff">老兵</strong></div>
+          </div>
+          <p class="new-record" id="winRecord" hidden>NEW RECORD / 新纪录</p>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="btnVictoryAgain"><span>再次挑战</span></button>
+            <button type="button" class="btn btn-ghost" id="btnVictoryMenu">返回标题</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-label">装甲</span>
+        <div class="lives" id="hudLives" aria-label="剩余装甲"></div>
+        <span class="base-status" id="hudBase"><i></i>基地安全</span>
+      </div>
+
+      <div class="status-hints" aria-hidden="true">
+        <span><kbd>WASD</kbd> 移动</span>
+        <span><kbd>空格</kbd> 开火</span>
+        <span><kbd>P</kbd> 暂停</span>
+      </div>
+
+      <div class="status-actions">
+        <span class="difficulty-badge" id="difficultyBadge">老兵</span>
+        <button type="button" class="icon-btn" id="btnSound" title="静音 / 取消静音 (M)" aria-label="静音">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+            <path class="sound-wave" d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.8 6c1.8 1.6 2.8 3.6 2.8 6s-1 4.4-2.8 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="mute-slash" d="M15 9l6 6M21 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnPause" title="暂停 (P)" aria-label="暂停">
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnFullscreen" title="全屏" aria-label="全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </footer>
+
+    <div class="touch-controls" id="touchControls">
+      <div class="dpad">
+        <button type="button" class="dpad-btn up" data-dir="up" aria-label="向上">▲</button>
+        <button type="button" class="dpad-btn left" data-dir="left" aria-label="向左">◀</button>
+        <button type="button" class="dpad-btn right" data-dir="right" aria-label="向右">▶</button>
+        <button type="button" class="dpad-btn down" data-dir="down" aria-label="向下">▼</button>
+        <span class="dpad-center" aria-hidden="true"></span>
+      </div>
+      <button type="button" class="fire-btn" id="btnFire"><span>开火</span><small>FIRE</small></button>
+    </div>
+  </main>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

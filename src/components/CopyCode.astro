@@ -1,0 +1,31 @@
+<script>
+  // 给每个代码块加一个「复制」按钮，纯原生实现
+  const blocks = document.querySelectorAll<HTMLElement>('.prose pre');
+
+  blocks.forEach((pre) => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-btn';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', '复制代码');
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        button.textContent = 'Copied';
+        button.classList.add('is-done');
+      } catch {
+        button.textContent = 'Failed';
+      }
+      window.setTimeout(() => {
+        button.textContent = 'Copy';
+        button.classList.remove('is-done');
+      }, 1600);
+    });
+
+    pre.appendChild(button);
+  });
+</script>

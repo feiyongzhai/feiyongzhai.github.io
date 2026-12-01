@@ -1,0 +1,48 @@
+---
+import { getPosts, collectTags, postHref, excerpt, isoDate, readingTime } from '../../lib/posts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = collectTags(posts).map((item) => item.tag);
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { tag, posts: posts.filter((post) => (post.data.tags ?? []).includes(tag)) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`标签：${tag}`} description={`所有标记为「${tag}」的文章，共 ${posts.length} 篇。`}>
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">Tag</span>
+      <h1 class="page-head__title">{tag}</h1>
+      <p class="page-head__desc">共 {posts.length} 篇。 <a class="section__link" href="/blog/">← 返回全部文章</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <ul class="post-list">
+        {
+          posts.map((post) => (
+            <li class="post-row">
+              <a class="post-row__link" href={postHref(post)}>
+                <time class="post-row__date" datetime={isoDate(post.data.date)}>
+                  {isoDate(post.data.date).replaceAll('-', '.')}
+                </time>
+                <span>
+                  <span class="post-row__title">{post.data.title}</span>
+                  <span class="post-row__desc">{excerpt(post, 80)}</span>
+                </span>
+                <span class="post-row__meta">{readingTime(post.body ?? '')} MIN</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

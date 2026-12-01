@@ -1,0 +1,10 @@
+{
+  "title": "钢铁前线 · 坦克大战",
+  "description": "纯 Canvas 2D 的坦克游戏：5 个战区、可破坏地形、5 种补给、三档难度，音效由 Web Audio 实时合成，不含任何外部素材。",
+  "date": "2026-11-24",
+  "tech": ["Canvas 2D", "Web Audio", "原生 JS"],
+  "tags": ["游戏", "零依赖"],
+  "cover": "cover.jpg",
+  "featured": true,
+  "order": 1
+}

@@ -1,0 +1,18 @@
+---
+import { SITE } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="site-footer__mono" style="margin:0">
+      © {year} {SITE.author} · 内容写作与前端实验
+    </p>
+    <div class="site-footer__links">
+      <a href="/rss.xml">RSS</a>
+      <a href="/blog/">文章</a>
+      <a href="/lab/">实验室</a>
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </div>
+</footer>

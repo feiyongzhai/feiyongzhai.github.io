@@ -1,0 +1,10 @@
+{
+  "title": "番茄时钟",
+  "description": "25 / 5 / 15 分钟的专注循环：环形进度、三种氛围配色、键盘快捷键，整个应用只有一个 HTML 文件。",
+  "date": "2026-10-25",
+  "tech": ["CSS", "原生 JS"],
+  "tags": ["工具", "单文件"],
+  "cover": "cover.jpg",
+  "featured": true,
+  "order": 2
+}

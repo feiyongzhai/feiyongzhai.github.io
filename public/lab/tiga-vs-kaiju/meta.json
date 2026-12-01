@@ -1,0 +1,10 @@
+{
+  "title": "泰迦 vs 怪兽",
+  "description": "一整幅 SVG 画出来的战斗场景：能量光效、飞散碎石、城市剪影全部是路径和渐变，单文件 76KB，零图片依赖。",
+  "date": "2026-11-08",
+  "tech": ["SVG", "CSS"],
+  "tags": ["插画", "动画"],
+  "cover": "cover.jpg",
+  "featured": true,
+  "order": 3
+}

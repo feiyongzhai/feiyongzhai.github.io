@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LabCard from '../../components/LabCard.astro';
+import { getExperiments } from '../../lib/lab';
+
+const experiments = getExperiments();
+const allTags = [...new Set(experiments.flatMap((item) => [...item.tech, ...item.tags]))].sort((a, b) =>
+  a.localeCompare(b, 'zh-CN'),
+);
+---
+
+<BaseLayout title="实验室" description="前端实验室：原生 HTML、CSS、JavaScript 的小实验，每个都是一个独立文件夹。">
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">Playground</span>
+      <h1 class="page-head__title">前端实验室</h1>
+      <p class="page-head__desc">
+        这里没有框架、没有构建步骤，只有原生的 HTML / CSS / JavaScript。每个实验都是
+        <code>public/lab/</code> 下的一个独立文件夹，丢进去就能跑。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {
+        experiments.length > 0 ? (
+          <>
+            {allTags.length > 1 && (
+              <div class="filter-bar" id="lab-filters" role="group" aria-label="按技术筛选">
+                <button type="button" data-filter="all" aria-pressed="true">
+                  全部 {experiments.length}
+                </button>
+                {allTags.map((tag) => (
+                  <button type="button" data-filter={tag} aria-pressed="false">
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div class="lab-grid">
+              {experiments.map((experiment) => (
+                <LabCard experiment={experiment} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <p class="empty">实验室还是空的：在 public/lab/ 下新建一个文件夹，放入 index.html 即可。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <dialog class="lab-dialog" id="lab-dialog" aria-label="实验预览">
+    <div class="lab-dialog__bar">
+      <span class="lab-dialog__title" id="lab-dialog-title">预览</span>
+      <a id="lab-dialog-open" href="#" target="_blank" rel="noopener noreferrer">新窗口打开 ↗</a>
+      <button class="lab-dialog__close" id="lab-dialog-close" type="button" aria-label="关闭预览">✕</button>
+    </div>
+    <iframe id="lab-dialog-frame" title="实验预览" loading="lazy" referrerpolicy="no-referrer"></iframe>
+  </dialog>
+
+  <script>
+    // 标签筛选
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#lab-filters button'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.lab-card'));
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter ?? 'all';
+        buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        cards.forEach((card) => {
+          const tags = (card.dataset.tags ?? '').split(',');
+          card.hidden = filter !== 'all' && !tags.includes(filter);
+        });
+      });
+    });
+
+    // 内嵌预览
+    const dialog = document.getElementById('lab-dialog') as HTMLDialogElement | null;
+    const frame = document.getElementById('lab-dialog-frame') as HTMLIFrameElement | null;
+    const title = document.getElementById('lab-dialog-title');
+    const openLink = document.getElementById('lab-dialog-open') as HTMLAnchorElement | null;
+    const closeBtn = document.getElementById('lab-dialog-close');
+
+    document.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const url = button.dataset.preview;
+        if (!url || !dialog || !frame) return;
+        if (title) title.textContent = button.dataset.title ?? '预览';
+        if (openLink) openLink.href = url;
+        frame.src = url;
+        dialog.showModal();
+      });
+    });
+
+    const closeDialog = () => {
+      if (!dialog) return;
+      dialog.close();
+      if (frame) frame.src = 'about:blank';
+    };
+
+    closeBtn?.addEventListener('click', closeDialog);
+    dialog?.addEventListener('close', () => {
+      if (frame) frame.src = 'about:blank';
+    });
+    dialog?.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialog();
+    });
+  </script>
+</BaseLayout>

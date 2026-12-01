@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import LabCard from '../components/LabCard.astro';
+import { getPosts, postHref } from '../lib/posts';
+import { getExperiments } from '../lib/lab';
+import { SITE } from '../consts';
+
+const posts = await getPosts();
+const experiments = getExperiments();
+const featured = experiments.filter((item) => item.featured).slice(0, 3);
+const labPreview = (featured.length ? featured : experiments.slice(0, 3));
+---
+
+<BaseLayout
+  title={undefined}
+  description={SITE.description}
+  image={experiments[0]?.cover ? `/lab/${experiments[0].slug}/${experiments[0].cover}` : undefined}
+>
+  <section class="hero">
+    <div class="container">
+      <div class="hero__inner">
+      <span class="kicker">Notes &amp; Lab</span>
+      <h1 class="hero__title">写点<em>东西</em>，<br />做点东西。</h1>
+      <p class="hero__lede">
+        这里是我的两块自留地：<strong>一边写文章</strong>，用 Markdown 记下读过、想过、做过的事；
+        <strong>一边做实验</strong>，原生 HTML、CSS、JavaScript，想到什么就丢进实验室跑一跑。
+      </p>
+        <div class="hero__actions">
+          <a class="btn" href="/blog/">开始读文章</a>
+          <a class="btn btn--ghost" href="/lab/">逛逛实验室</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <h2 class="section__title">最新文章 <span>Articles</span></h2>
+        <a class="section__link" href="/blog/">全部文章 →</a>
+      </div>
+
+      {
+        posts.length ? (
+          <div class="post-cards">
+            {posts.slice(0, 4).map((post) => (
+              <PostCard post={post} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">还没有文章，去 src/content/blog/ 写第一篇吧。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <h2 class="section__title">前端实验室 <span>Playground</span></h2>
+        <a class="section__link" href="/lab/">全部实验 →</a>
+      </div>
+
+      {
+        labPreview.length ? (
+          <div class="lab-grid">
+            {labPreview.map((experiment) => (
+              <LabCard experiment={experiment} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">实验室还空着，把 HTML 放进 public/lab/ 就会出现在这里。</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
