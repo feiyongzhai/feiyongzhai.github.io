@@ -174,7 +174,7 @@ Node 版本要求 ≥ 22.23（推荐 24）。本仓库用 npm 管理依赖，`pa
 
 首次部署：
 
-1. 在 GitHub 新建仓库 `feiyongzhai.github.io`，把本仓库推送到 `main` 分支：
+1. 在 GitHub 新建仓库 `feiyongzhai.github.io`，把本仓库推送到 `main`（或 `master`）分支——workflow 两个名字都监听：
 
    ```bash
    git remote add origin git@github.com:feiyongzhai/feiyongzhai.github.io.git
