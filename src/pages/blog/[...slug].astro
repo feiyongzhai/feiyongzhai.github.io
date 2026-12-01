@@ -3,8 +3,11 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
+import TocMobile from '../../components/TocMobile.astro';
 import CopyCode from '../../components/CopyCode.astro';
 import ImageZoom from '../../components/ImageZoom.astro';
+import SearchHighlight from '../../components/SearchHighlight.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
 import { formatDate, getPosts, isoDate, postHref, readingTime, tagHref } from '../../lib/posts';
 import { SITE } from '../../consts';
 
@@ -92,6 +95,9 @@ const jsonLd = {
 
     <div class="container post-layout">
       <div>
+        <SearchHighlight />
+        <TocMobile headings={headings} />
+
         {
           cover && (
             <figure class="post-cover">
@@ -159,6 +165,7 @@ const jsonLd = {
   </article>
 
   <ImageZoom />
+  <ReadingProgress />
   <CopyCode />
 
   <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

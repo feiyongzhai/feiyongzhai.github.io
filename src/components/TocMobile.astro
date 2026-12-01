@@ -1,0 +1,35 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const FOOTNOTE_SLUGS = new Set(['footnotes', 'footnote-label', '脚注', '注释']);
+const items = headings.filter(
+  (heading) => (heading.depth === 2 || heading.depth === 3) && !FOOTNOTE_SLUGS.has(heading.slug),
+);
+---
+
+{
+  items.length > 1 && (
+    <details class="toc-mobile">
+      <summary>
+        <span>目录</span>
+        <span class="toc-mobile__count">{items.filter((h) => h.depth === 2).length} 个章节</span>
+      </summary>
+      <ol>
+        {items.map((heading) => (
+          <li class={heading.depth === 3 ? 'is-sub' : undefined}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}

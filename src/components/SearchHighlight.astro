@@ -1,0 +1,52 @@
+---
+// 从搜索结果点进来的文章会带上 ?q=，这里把关键词在正文里高亮出来
+---
+
+<div class="search-hit-badge" id="search-hit-badge" hidden>
+  <span>关键词高亮：<strong id="search-hit-word"></strong></span>
+  <button type="button" id="search-hit-clear">清除</button>
+</div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const query = params.get('q')?.trim();
+
+  if (query) {
+    const badge = document.getElementById('search-hit-badge');
+    const wordEl = document.getElementById('search-hit-word');
+    const clearBtn = document.getElementById('search-hit-clear');
+
+    if (wordEl) wordEl.textContent = query;
+    badge?.removeAttribute('hidden');
+
+    const bundlePath: string = '/pagefind/pagefind-highlight.js';
+
+    import(/* @vite-ignore */ bundlePath)
+      .then((mod: any) => {
+        const Highlight = mod.default ?? mod.PagefindHighlight;
+        if (!Highlight) return;
+
+        new Highlight({
+          highlightParam: 'q',
+          markOptions: { className: 'search-hit-mark', exclude: ['.kicker', '.post-meta', '.toc', '.related', '.pager'] },
+        });
+
+        // 滚到第一个命中位置
+        const first = document.querySelector('mark.search-hit-mark');
+        first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      })
+      .catch(() => {
+        // dev 环境没有索引文件，静默降级
+        badge?.setAttribute('hidden', '');
+      });
+
+    clearBtn?.addEventListener('click', () => {
+      document.querySelectorAll('mark.search-hit-mark').forEach((mark) => {
+        const text = document.createTextNode(mark.textContent ?? '');
+        mark.replaceWith(text);
+      });
+      badge?.setAttribute('hidden', '');
+      history.replaceState(null, '', location.pathname);
+    });
+  }
+</script>

@@ -82,7 +82,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.className = 'search-result';
-        link.href = hit.url;
+        link.href = `${hit.url}${hit.url.includes('?') ? '&' : '?'}q=${encodeURIComponent(query)}`;
 
         const title = document.createElement('span');
         title.className = 'search-result__title';

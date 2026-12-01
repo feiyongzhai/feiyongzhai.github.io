@@ -8,11 +8,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <span class="kicker">404</span>
       <h1 class="page-head__title">这里什么都没有</h1>
       <p class="page-head__desc">
-        这个页面可能被删掉、改了名字，或者从来就没存在过。要不回首页看看？
+        这个页面可能被删掉、改了名字，或者从来就没存在过。要不搜一下，或者回首页看看？
       </p>
-      <div class="hero__actions" style="margin-top:28px">
-        <a class="btn" href="/">回首页</a>
+
+      <form class="notfound-search" action="/search/" method="get" role="search">
+        <label class="visually-hidden" for="notfound-q">搜索关键词</label>
+        <input id="notfound-q" type="search" name="q" placeholder="搜索文章…" autocomplete="off" />
+        <button type="submit">搜索</button>
+      </form>
+
+      <div class="hero__actions" style="margin-top:24px">
+        <a class="btn btn--ghost" href="/">回首页</a>
         <a class="btn btn--ghost" href="/blog/">看文章</a>
+        <a class="btn btn--ghost" href="/lab/">逛实验室</a>
       </div>
     </div>
   </section>
