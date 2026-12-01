@@ -10,14 +10,19 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist --exclude-selectors \"pre,figure,figcaption,aside,nav,footer,script,style\"",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "new": "node scripts/new-post.mjs",
+    "new:lab": "node scripts/new-lab.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
   }
 }

@@ -25,6 +25,13 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       }
     </nav>
 
+    <a class="icon-link" href="/search/" aria-label="搜索文章" title="搜索文章（按 /）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5"></circle>
+        <path d="m16 16 4.2 4.2" stroke-linecap="round"></path>
+      </svg>
+    </a>
+
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色模式" title="切换深浅色模式">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <circle cx="12" cy="12" r="4.2"></circle>
@@ -48,6 +55,16 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   }
 
   label(root.dataset.theme ?? 'dark');
+
+  // 全站快捷键：/ 跳到搜索页（在搜索页里由页面自己处理聚焦）
+  document.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement | null;
+    const typing = target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+    if (event.key === '/' && !typing && !location.pathname.startsWith('/search')) {
+      event.preventDefault();
+      location.href = '/search/';
+    }
+  });
 
   toggle?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';

@@ -45,7 +45,8 @@ const firstYear = posts.length ? Math.min(...posts.map((post) => post.data.date.
       <p>
         整站用 <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> 构建，
         输出纯静态文件，托管在 GitHub Pages 上。没有数据库，没有服务端，默认零 JavaScript——
-        只有主题切换、目录高亮、代码复制这几个小交互是手写的原生脚本。
+        主题切换、目录高亮、代码复制、图片放大这些都是手写的原生脚本；
+        站内搜索用 Pagefind，构建时生成索引，打开搜索页才加载。
       </p>
 
       <h2>联系</h2>

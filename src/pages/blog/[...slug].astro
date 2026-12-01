@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
 import CopyCode from '../../components/CopyCode.astro';
+import ImageZoom from '../../components/ImageZoom.astro';
 import { formatDate, getPosts, isoDate, postHref, readingTime, tagHref } from '../../lib/posts';
 import { SITE } from '../../consts';
 
@@ -25,6 +26,17 @@ const newer = position > 0 ? posts[position - 1] : undefined;
 const older = position >= 0 && position < posts.length - 1 ? posts[position + 1] : undefined;
 
 const minutes = readingTime(post.body ?? '');
+
+// 相关阅读：先按共同标签数排序，没有共同标签就退回最新两篇
+const related = posts
+  .filter((item) => item.id !== post.id)
+  .map((item) => ({
+    post: item,
+    score: (item.data.tags ?? []).filter((tag) => (post.data.tags ?? []).includes(tag)).length,
+  }))
+  .sort((a, b) => b.score - a.score || b.post.data.date.getTime() - a.post.data.date.getTime())
+  .slice(0, 2)
+  .map((item) => item.post);
 const cover = post.data.cover;
 const ogImage = cover ? cover.src : undefined;
 const editUrl = `${SITE.repo}/edit/main/src/content/blog/${post.filePath?.split('/blog/')[1] ?? `${post.id}.md`}`;
@@ -93,11 +105,11 @@ const jsonLd = {
           )
         }
 
-        <div class="prose">
+        <div class="prose" data-pagefind-body>
           <Content />
         </div>
 
-        <footer class="post-footer">
+        <footer class="post-footer" data-pagefind-ignore>
           <a class="post-footer__edit" href={editUrl} target="_blank" rel="noopener noreferrer">
             在 GitHub 上编辑这篇 ↗
           </a>
@@ -105,8 +117,26 @@ const jsonLd = {
         </footer>
 
         {
+          related.length > 0 && (
+            <section class="related" aria-label="相关阅读" data-pagefind-ignore>
+              <h2 class="related__title">相关阅读</h2>
+              <div class="related__grid">
+                {related.map((item) => (
+                  <a class="related__item" href={postHref(item)}>
+                    <span class="related__item-title">{item.data.title}</span>
+                    <span class="related__item-meta">
+                      {formatDate(item.data.date)} · {readingTime(item.body ?? '')} 分钟
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
           (newer || older) && (
-            <nav class="pager" aria-label="文章导航">
+            <nav class="pager" aria-label="文章导航" data-pagefind-ignore>
               {older && (
                 <a href={postHref(older)}>
                   <span>← 更早</span>
@@ -128,6 +158,7 @@ const jsonLd = {
     </div>
   </article>
 
+  <ImageZoom />
   <CopyCode />
 
   <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

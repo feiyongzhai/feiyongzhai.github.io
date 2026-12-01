@@ -7,7 +7,9 @@
 
 线上地址：<https://feiyongzhai.github.io>
 
-技术栈是 [Astro](https://astro.build)：构建产物是纯静态 HTML，托管在 GitHub Pages，默认零 JavaScript（只有主题切换、目录高亮、代码复制三处手写脚本）。
+技术栈是 [Astro](https://astro.build)：构建产物是纯静态 HTML，托管在 GitHub Pages，默认零 JavaScript（主题切换、目录高亮、代码复制、图片放大是手写脚本；站内搜索用 [Pagefind](https://pagefind.app)，只在打开搜索页时才加载索引）。
+
+已经做好的：深浅色切换、文章目录、阅读时长、标签页、相关阅读、图片灯箱、站内搜索（按 `/` 唤起）、RSS 全文输出、sitemap。
 
 ---
 
@@ -25,9 +27,19 @@
 ```bash
 npm install      # 只需第一次
 npm run dev      # 打开 http://localhost:4321
-npm run build    # 产物输出到 dist/
+npm run build    # 构建 + 生成搜索索引，产物在 dist/
 npm run preview  # 预览构建结果
 ```
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run dev` | 本地开发（热更新） |
+| `npm run build` | 构建静态站 + 生成 Pagefind 索引 |
+| `npm run preview` | 本地预览 `dist/` 的最终效果 |
+| `npm run new -- "标题" [slug]` | 新建一篇文章 |
+| `npm run new:lab -- "名字" [slug]` | 新建一个前端实验 |
+
+> 搜索索引是构建产物，`npm run dev` 里没有，搜索页会提示无法检索；想试搜索请用 `npm run build && npm run preview`。
 
 Node 版本要求 ≥ 22.23（推荐 24）。本仓库用 npm 管理依赖，`package-lock.json` 已提交，CI 里用 `npm ci`。
 
@@ -35,13 +47,16 @@ Node 版本要求 ≥ 22.23（推荐 24）。本仓库用 npm 管理依赖，`pa
 
 ## 写一篇博客
 
-1. 新建目录（`<slug>` 用英文小写，它会成为 URL）：
+1. 一条命令生成目录、`index.md` 和 `assets/`：
 
    ```bash
-   mkdir -p src/content/blog/my-new-post/assets
+   npm run new -- "文章标题" my-new-post
    ```
 
-2. 新建 `src/content/blog/my-new-post/index.md`：
+   `<slug>` 用英文小写，它会成为 URL。不传 slug 时会从标题里提取英文，
+   标题全是中文则退化成 `post-20261201` 这种，可以事后改目录名。
+
+2. 打开 `src/content/blog/my-new-post/index.md`：
 
    ```markdown
    ---
@@ -95,10 +110,10 @@ Node 版本要求 ≥ 22.23（推荐 24）。本仓库用 npm 管理依赖，`pa
 
 ## 加一个前端实验
 
-1. 在 `public/lab/` 下新建文件夹，放入 `index.html`：
+1. 一条命令生成目录、一份能直接运行的 `index.html` 和 `meta.json`：
 
    ```bash
-   mkdir -p public/lab/my-experiment
+   npm run new:lab -- "实验名字" my-experiment
    ```
 
 2. 同目录下可以随便放 `.css`、`.js`、图片、音效，照常用相对路径引用即可。
@@ -128,6 +143,28 @@ Node 版本要求 ≥ 22.23（推荐 24）。本仓库用 npm 管理依赖，`pa
 | `order` | 越小越靠前，默认 999 |
 
 `/lab/` 的卡片是构建时扫描目录自动生成的，不需要手动登记。
+
+---
+
+## 站内搜索
+
+搜索由 Pagefind 提供：`npm run build` 时扫描 `dist/` 生成索引，浏览器端按需加载，不依赖任何服务。
+
+约定很简单——**只有加了 `data-pagefind-body` 的页面才会被索引**。目前是文章正文，所以：
+
+- 首页、列表页、标签页不会重复出现在结果里；
+- 摘要只从正文取，不会混进代码块和导航（`--exclude-selectors` 里排除了 `pre, figure, aside, nav, footer`）。
+
+想调整索引范围：
+
+| 想做的事 | 改哪里 |
+| --- | --- |
+| 让某篇文章不被搜到 | 去掉正文容器的 `data-pagefind-body` |
+| 让某个区块不进摘要 | 给它加 `data-pagefind-ignore` |
+| 调整排除的标签 | `package.json` 里 `build` 脚本的 `--exclude-selectors` |
+| 让新板块也能被搜到 | 在对应页面的正文容器上加 `data-pagefind-body` |
+
+搜索页还有一个细节：Pagefind 会给「沾边」的页面一个很低的分数，页面上按「主结果分数的 15%」把这类结果过滤掉了，避免出现摘要里根本没有关键词的条目。
 
 ---
 
@@ -175,6 +212,7 @@ Node 版本要求 ≥ 22.23（推荐 24）。本仓库用 npm 管理依赖，`pa
 ```text
 .
 ├── .github/workflows/deploy.yml   # 推送 main 自动发布
+├── scripts/                       # npm run new / new:lab 的脚手架
 ├── public/
 │   ├── lab/                       # ② 前端实验（原样发布）
 │   │   ├── tank-battle/
@@ -187,7 +225,7 @@ Node 版本要求 ≥ 22.23（推荐 24）。本仓库用 npm 管理依赖，`pa
 │   ├── content/blog/              # ① 文章（Markdown + 配图）
 │   ├── layouts/BaseLayout.astro   # HTML 骨架、SEO、主题初始化
 │   ├── lib/                       # 文章与实验的读取、排序、格式化
-│   ├── pages/                     # 路由：首页 / 文章 / 标签 / 实验室 / RSS
+│   ├── pages/                     # 路由：首页 / 文章 / 标签 / 搜索 / 实验室 / RSS
 │   ├── styles/global.css          # 全站样式
 │   ├── consts.ts                  # 站点信息
 │   └── content.config.ts          # 文章 frontmatter 的 schema
@@ -209,8 +247,11 @@ Markdown 里的图片路径相对于 md 文件，用 `./assets/xxx.png`，不要
 **文章没出现在线上？**
 检查 `draft` 是否为 `true`，以及构建日志里有没有报错（Actions 页面可以看到完整输出）。
 
-**想加评论 / 搜索？**
-暂时没做，这是刻意的取舍：Git 就是后台，`Ctrl+F` 就是搜索。真要加，推荐 giscus（评论）和 Pagefind（搜索）。
+**搜索没结果？**
+`npm run dev` 下没有索引，用 `npm run build && npm run preview` 再看；线上则是构建步骤没跑 Pagefind，检查 CI 日志。
+
+**想加评论？**
+还没做，推荐 [giscus](https://giscus.app)：在 `src/pages/blog/[...slug].astro` 底部放一个 `<script>` 标签即可，仓库必须公开。
 
 ## 许可
 

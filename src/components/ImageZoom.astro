@@ -1,0 +1,45 @@
+<dialog class="lightbox" id="lightbox" aria-label="图片预览">
+  <button class="lightbox__close" type="button" aria-label="关闭预览">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path>
+    </svg>
+  </button>
+  <img id="lightbox-image" alt="" />
+  <p class="lightbox__caption" id="lightbox-caption"></p>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const image = document.getElementById('lightbox-image') as HTMLImageElement | null;
+  const caption = document.getElementById('lightbox-caption');
+  const closeBtn = dialog?.querySelector('.lightbox__close');
+
+  if (dialog && image) {
+    const figures = document.querySelectorAll<HTMLImageElement>('.prose img');
+
+    figures.forEach((img) => {
+      // 被链接包裹的图片保持原样（那是用户自己加的跳转）
+      if (img.closest('a')) return;
+
+      img.classList.add('is-zoomable');
+      img.addEventListener('click', () => {
+        image.src = img.currentSrc || img.src;
+        image.alt = img.alt;
+        if (caption) caption.textContent = img.alt ?? '';
+        dialog.showModal();
+      });
+    });
+
+    const close = () => {
+      dialog.close();
+      image.removeAttribute('src');
+    };
+
+    closeBtn?.addEventListener('click', close);
+    dialog.addEventListener('close', () => image.removeAttribute('src'));
+    dialog.addEventListener('click', (event) => {
+      // 点背景（而不是图片本身）关闭
+      if (event.target === dialog) close();
+    });
+  }
+</script>

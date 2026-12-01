@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="搜索全部文章：标题、正文和标签都会命中。">
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">Search</span>
+      <h1 class="page-head__title">搜索</h1>
+      <p class="page-head__desc">静态站也能搜：构建时生成索引，运行时在浏览器本地检索，没有后端，也不会上传你的输入。</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="search-shell">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.2 4.2" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="搜索标题、正文、标签…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="搜索关键词"
+          enterkeyhint="search"
+        />
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+
+      <p class="search-status" id="search-status" role="status" aria-live="polite">输入关键词开始搜索。</p>
+      <ol class="search-results" id="search-results"></ol>
+    </div>
+  </div>
+
+  <script>
+    type Hit = {
+      url: string;
+      excerpt: string;
+      meta: { title?: string };
+    };
+
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const list = document.getElementById('search-results') as HTMLOListElement | null;
+    const statusEl = document.getElementById('search-status');
+
+    let engine: any = null;
+    let loading: Promise<any> | null = null;
+    let timer = 0;
+    let seq = 0;
+
+    function setStatus(text: string) {
+      if (statusEl) statusEl.textContent = text;
+    }
+
+    async function getEngine() {
+      if (engine) return engine;
+      if (!loading) {
+        // 索引文件是构建产物，源码目录里并不存在。
+        // 用变量保存路径，Vite 才不会在 dev 阶段把它当成本地模块去解析。
+        const bundlePath: string = '/pagefind/pagefind.js';
+        loading = import(/* @vite-ignore */ bundlePath)
+          .then((mod: any) => {
+            engine = mod;
+            return mod;
+          })
+          .catch(() => {
+            loading = null;
+            throw new Error('index-missing');
+          });
+      }
+      return loading;
+    }
+
+    function render(query: string, hits: Hit[]) {
+      if (!list) return;
+      list.replaceChildren();
+
+      for (const hit of hits) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'search-result';
+        link.href = hit.url;
+
+        const title = document.createElement('span');
+        title.className = 'search-result__title';
+        title.textContent = hit.meta?.title || hit.url;
+
+        const url = document.createElement('span');
+        url.className = 'search-result__url';
+        url.textContent = hit.url;
+
+        const excerpt = document.createElement('p');
+        excerpt.className = 'search-result__excerpt';
+        // Pagefind 的高亮只用 <mark>，其余内容已转义
+        excerpt.innerHTML = hit.excerpt;
+
+        link.append(title, url, excerpt);
+        item.append(link);
+        list.append(item);
+      }
+
+      if (hits.length === 0) {
+        setStatus(`没有找到「${query}」相关的文章，换个词试试。`);
+      } else {
+        setStatus(`找到 ${hits.length} 篇与「${query}」相关的文章。`);
+      }
+    }
+
+    async function run(raw: string) {
+      const query = raw.trim();
+      const current = ++seq;
+
+      if (!query) {
+        list?.replaceChildren();
+        setStatus('输入关键词开始搜索。');
+        history.replaceState(null, '', location.pathname);
+        return;
+      }
+
+      setStatus('搜索中…');
+
+      try {
+        const pf = await getEngine();
+        const search = await pf.search(query);
+
+        // Pagefind 会给「沾边」的页面一个很低的分数，和主结果差一个数量级，
+        // 这里按相对分数过滤掉，避免出现摘要里根本没有关键词的条目。
+        const topScore = search.results[0]?.score ?? 0;
+        const relevant = search.results
+          .filter((result: any) => result.score >= topScore * 0.15)
+          .slice(0, 12);
+
+        const hits: Hit[] = await Promise.all(relevant.map((result: any) => result.data({ excerptLength: 60 })));
+
+        if (current !== seq) return;
+        render(query, hits);
+        history.replaceState(null, '', `?q=${encodeURIComponent(query)}`);
+      } catch {
+        if (current !== seq) return;
+        setStatus('搜索索引还没生成：先运行 npm run build，再 npm run preview 就能试。');
+      }
+    }
+
+    const debounced = (value: string) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => run(value), 170);
+    };
+
+    input?.addEventListener('input', () => debounced(input.value));
+
+    // 键盘：/ 聚焦，Esc 清空
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      const typing = target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+
+      if (event.key === '/' && !typing) {
+        event.preventDefault();
+        input?.focus();
+      } else if (event.key === 'Escape' && document.activeElement === input) {
+        if (input) input.value = '';
+        run('');
+      }
+    });
+
+    // 从地址栏恢复查询，方便分享
+    const initial = new URLSearchParams(location.search).get('q') ?? '';
+    if (initial && input) {
+      input.value = initial;
+      run(initial);
+    } else {
+      input?.focus();
+    }
+  </script>
+</BaseLayout>
