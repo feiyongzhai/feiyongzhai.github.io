@@ -51,6 +51,12 @@ tags: []
   · 图片放进同目录的 assets/，用相对路径引用：![说明](./assets/图片.png)
   · 描述里出现「冒号+空格」时整行要加引号，否则 YAML 解析失败
   · 写完了把这一整段注释删掉
+
+下一步：
+1. 编辑 src/content/blog/${slug}/index.md
+2. npm run dev 本地预览
+3. 提交仓库
+	git add -A && git commit -m "post: ${title} " && git push
 -->
 `;
 
