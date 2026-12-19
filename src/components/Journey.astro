@@ -1,0 +1,89 @@
+---
+import '../styles/journey.css';
+
+interface Props {
+  /** 无障碍描述，默认说明首页的滚动旅程 */
+  label?: string;
+}
+
+const { label = '滚动旅程：沿着黄昏海岸的沙滩、海崖与栈道，走向悬崖尽头的灯塔' } = Astro.props;
+---
+
+<section class="journey" data-journey aria-label={label}>
+  <div class="journey__stage" data-journey-stage>
+    <canvas class="journey__canvas" data-journey-canvas aria-hidden="true"></canvas>
+    <div class="journey__vignette" aria-hidden="true"></div>
+    <div class="journey__grain" aria-hidden="true"></div>
+    <div class="journey__shade" aria-hidden="true"></div>
+
+    <div class="journey__hero" data-journey-hero>
+      <div class="container">
+        <div class="hero__inner">
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    <div class="journey__chapters">
+      <article class="journey-chapter" data-journey-chapter>
+        <div class="container">
+          <div class="journey-chapter__box">
+            <span class="kicker">01 · 海岸</span>
+            <h2 class="journey-chapter__title">沿着海风，<br />慢慢往前走</h2>
+            <p class="journey-chapter__desc">
+              把想法写成一条沿海小路，潮声会替你把节奏放慢。走着走着，远处的海崖和灯塔就出现了。
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="journey-chapter" data-journey-chapter>
+        <div class="container">
+          <div class="journey-chapter__box">
+            <span class="kicker">02 · 海崖</span>
+            <h2 class="journey-chapter__title">往上走，<br />视野就打开了</h2>
+            <p class="journey-chapter__desc">
+              实验室里没有标准答案，只有一次次试出来的风景。风从海面吹来，浪在脚下撞成白色泡沫。
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="journey-chapter" data-journey-chapter>
+        <div class="container">
+          <div class="journey-chapter__box">
+            <span class="kicker">03 · 灯塔</span>
+            <h2 class="journey-chapter__title">路的尽头，<br />是一座灯塔</h2>
+            <p class="journey-chapter__desc">
+              停下来看看海，再带着新的问题继续走。移动鼠标看海面，点击会泛起涟漪，灯塔的光会慢慢扫过海面。
+            </p>
+            <div class="journey-chapter__actions">
+              <a class="journey__cta journey__cta--solid" href="/blog/">读读文章</a>
+              <a class="journey__cta" href="/lab/">逛逛实验室</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="journey__hud" aria-hidden="true">
+      <span class="journey__counter"><b data-journey-num>01</b> / 04</span>
+      <span class="journey__bar"><i data-journey-bar></i></span>
+      <span class="journey__stage-name" data-journey-name>启程</span>
+    </div>
+
+    <div class="journey__cue" data-journey-cue aria-hidden="true">
+      <span class="journey__mouse"><i></i></span>
+      <span>向下滚动 · 开始旅程</span>
+    </div>
+
+    <div class="journey__cue journey__cue--end is-hidden" data-journey-end-cue aria-hidden="true">
+      <span>继续向下 · 去看看最近的手记</span>
+      <span class="journey__cue-arrow">↓</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/journey';
+</script>

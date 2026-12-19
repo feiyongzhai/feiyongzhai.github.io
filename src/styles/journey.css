@@ -1,0 +1,443 @@
+/* ==========================================================================
+   首页滚动旅程背景 · 电影感插画风
+   ========================================================================== */
+
+.journey {
+  position: relative;
+  height: 100svh;
+  background: #070a12;
+  --j-ink: #f7f0e3;
+  --j-ink-dim: rgba(247, 240, 227, 0.84);
+  --j-ink-soft: rgba(247, 240, 227, 0.66);
+  color: var(--j-ink);
+}
+
+/* 只有 JS 正常接管滚动后才拉长滚动距离 */
+.journey.is-ready {
+  height: 440vh;
+}
+
+.journey__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #10162f 0%, #7c486b 58%, #ffc57e 100%);
+}
+
+.journey__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.journey__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, transparent 42%, rgba(4, 6, 12, 0.46) 100%);
+}
+
+.journey__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.journey__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 7, 14, 0.56) 0%,
+      rgba(5, 7, 14, 0.1) 24%,
+      rgba(5, 7, 14, 0.02) 54%,
+      rgba(5, 7, 14, 0.48) 100%
+    ),
+    radial-gradient(ellipse 68% 66% at 24% 54%, rgba(5, 7, 14, 0.56), transparent 72%);
+}
+
+/* ------------------------------ Hero ------------------------------ */
+
+.journey__hero {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding-top: 66px;
+  pointer-events: none;
+  will-change: opacity, transform;
+  transform: translate3d(0, var(--hero-shift, 0px), 0);
+}
+
+.journey__hero .hero__inner {
+  pointer-events: auto;
+}
+
+.journey__hero.is-hidden {
+  visibility: hidden;
+}
+
+.journey__hero.is-hidden .hero__inner {
+  pointer-events: none;
+}
+
+.journey__hero .hero__inner,
+.journey-chapter__box {
+  text-shadow:
+    0 2px 30px rgba(3, 6, 14, 0.68),
+    0 1px 5px rgba(3, 6, 14, 0.42);
+}
+
+.journey .hero__title {
+  color: var(--j-ink);
+}
+
+.journey .hero__title em {
+  color: var(--accent);
+}
+
+.journey .hero__lede {
+  color: var(--j-ink-dim);
+}
+
+.journey .hero__lede strong {
+  color: var(--j-ink);
+}
+
+.journey .kicker {
+  color: var(--j-ink-soft);
+}
+
+.journey .btn,
+.journey__cta {
+  text-shadow: none;
+}
+
+.journey .btn--ghost {
+  background: rgba(8, 11, 20, 0.34);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: var(--j-ink);
+  backdrop-filter: blur(8px) saturate(120%);
+}
+
+.journey .btn--ghost:hover {
+  border-color: rgba(247, 240, 227, 0.72);
+}
+
+/* ------------------------------ 章节文案 ------------------------------ */
+
+.journey__chapters {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.journey-chapter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-top: 66px;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+.journey-chapter .container {
+  width: 100%;
+}
+
+.journey-chapter__box {
+  max-width: 590px;
+  transform: translate3d(0, var(--shift, 0px), 0);
+  will-change: transform;
+}
+
+.journey-chapter .kicker {
+  color: var(--j-ink-soft);
+}
+
+.journey-chapter__title {
+  margin: 16px 0 18px;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(34px, 5.4vw, 62px);
+  line-height: 1.13;
+  letter-spacing: -0.015em;
+  color: var(--j-ink);
+}
+
+.journey-chapter__desc {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(15px, 1.6vw, 17px);
+  line-height: 1.85;
+  color: var(--j-ink-dim);
+}
+
+.journey-chapter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.journey-chapter__actions a {
+  pointer-events: none;
+}
+
+.journey-chapter.is-active .journey-chapter__actions a {
+  pointer-events: auto;
+}
+
+.journey__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 19px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 13, 22, 0.46);
+  backdrop-filter: blur(10px) saturate(130%);
+  color: var(--j-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.journey__cta:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.journey__cta--solid {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+
+.journey__cta--solid:hover {
+  color: #fff;
+  box-shadow: 0 12px 26px -14px var(--accent);
+}
+
+/* ------------------------------ HUD ------------------------------ */
+
+.journey__hud {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 26px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 11, 20, 0.48);
+  backdrop-filter: blur(12px) saturate(140%);
+  color: rgba(247, 240, 227, 0.66);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.journey__counter b {
+  color: var(--j-ink);
+  font-weight: 600;
+}
+
+.journey__bar {
+  display: block;
+  width: 82px;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.journey__bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.journey__stage-name {
+  min-width: 2.2em;
+  text-align: right;
+  color: var(--j-ink);
+}
+
+/* ------------------------------ 滚动提示 ------------------------------ */
+
+.journey__cue {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(247, 240, 227, 0.84);
+  text-shadow: 0 1px 16px rgba(0, 0, 0, 0.62);
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.journey__cue.is-hidden {
+  visibility: hidden;
+}
+
+.journey__mouse {
+  position: relative;
+  width: 15px;
+  height: 23px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  opacity: 0.8;
+}
+
+.journey__mouse i {
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  width: 2px;
+  height: 5px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: journey-wheel 1.8s ease-in-out infinite;
+}
+
+@keyframes journey-wheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.journey__cue--end {
+  opacity: 0;
+}
+
+.journey__cue-arrow {
+  display: inline-block;
+  animation: journey-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes journey-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* ------------------------------ 静态降级 ------------------------------ */
+
+.journey.is-static {
+  height: 100svh;
+}
+
+.journey.is-static .journey__chapters,
+.journey.is-static .journey__hud,
+.journey.is-static .journey__cue {
+  display: none;
+}
+
+.journey.is-static .journey__hero {
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.journey.is-static .journey__hero .hero__inner {
+  pointer-events: auto;
+}
+
+/* ------------------------------ 响应式 ------------------------------ */
+
+@media (max-width: 760px) {
+  .journey.is-ready {
+    height: 360vh;
+  }
+
+  .journey__hero,
+  .journey-chapter {
+    padding-top: 60px;
+  }
+
+  .journey__hud {
+    right: var(--gutter);
+    bottom: 18px;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  .journey__bar,
+  .journey__stage-name {
+    display: none;
+  }
+
+  .journey__cue {
+    left: var(--gutter);
+    bottom: 58px;
+    transform: none;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .journey-chapter__title {
+    font-size: clamp(30px, 8.6vw, 46px);
+  }
+}
+
+@media (max-height: 560px) and (min-width: 761px) {
+  .journey__hero,
+  .journey-chapter {
+    padding-top: 54px;
+  }
+
+  .journey-chapter__title {
+    font-size: clamp(28px, 4.6vw, 44px);
+    margin: 10px 0 12px;
+  }
+
+  .journey-chapter__desc {
+    font-size: 14px;
+  }
+}
